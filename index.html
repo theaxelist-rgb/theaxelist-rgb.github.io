@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda de Citas</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+}
+
+header{
+    background:#2563eb;
+    color:white;
+    padding:20px;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+}
+
+.container{
+    width:95%;
+    max-width:1100px;
+    margin:30px auto;
+}
+
+.controls{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+#month{
+    font-size:28px;
+    font-weight:bold;
+}
+
+.weekdays,
+.calendar{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:5px;
+}
+
+.weekdays div{
+    background:#2563eb;
+    color:white;
+    text-align:center;
+    padding:12px;
+    border-radius:8px;
+}
+
+.day{
+    background:white;
+    min-height:120px;
+    border-radius:10px;
+    padding:10px;
+    cursor:pointer;
+    transition:.2s;
+    border:2px solid transparent;
+}
+
+.day:hover{
+    border-color:#2563eb;
+}
+
+.number{
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.reserved{
+    background:#ef4444;
+    color:white;
+}
+
+.available{
+    background:#22c55e;
+    color:white;
+}
+
+.appointment{
+    margin-top:10px;
+    padding:5px;
+    border-radius:5px;
+    font-size:14px;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+Agenda de Citas
+</header>
+
+<div class="container">
+
+<div class="controls">
+<button onclick="prevMonth()">◀</button>
+
+<div id="month"></div>
+
+<button onclick="nextMonth()">▶</button>
+</div>
+
+<div class="weekdays">
+<div>Dom</div>
+<div>Lun</div>
+<div>Mar</div>
+<div>Mié</div>
+<div>Jue</div>
+<div>Vie</div>
+<div>Sáb</div>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+</div>
+
+<script>
+
+const months=[
+"Enero","Febrero","Marzo","Abril","Mayo","Junio",
+"Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"
+];
+
+let date=new Date();
+
+let reservations={};
+
+function renderCalendar(){
+
+const year=date.getFullYear();
+const month=date.getMonth();
+
+document.getElementById("month").innerHTML=
+months[month]+" "+year;
+
+const calendar=document.getElementById("calendar");
+calendar.innerHTML="";
+
+const firstDay=new Date(year,month,1).getDay();
+const totalDays=new Date(year,month+1,0).getDate();
+
+for(let i=0;i<firstDay;i++){
+
+const empty=document.createElement("div");
+calendar.appendChild(empty);
+
+}
+
+for(let day=1;day<=totalDays;day++){
+
+const cell=document.createElement("div");
+cell.className="day";
+
+const key=`${year}-${month}-${day}`;
+
+let html=`<div class="number">${day}</div>`;
+
+if(reservations[key]){
+
+cell.classList.add("reserved");
+
+html+=`<div class="appointment">${reservations[key]}</div>`;
+
+}else{
+
+cell.classList.add("available");
+
+}
+
+cell.innerHTML=html;
+
+cell.onclick=()=>{
+
+if(reservations[key]){
+
+if(confirm("¿Eliminar esta reserva?")){
+
+delete reservations[key];
+renderCalendar();
+
+}
+
+}else{
+
+const nombre=prompt("Nombre de la cita:");
+
+if(nombre){
+
+reservations[key]=nombre;
+renderCalendar();
+
+}
+
+}
+
+}
+
+calendar.appendChild(cell);
+
+}
+
+}
+
+function prevMonth(){
+
+date.setMonth(date.getMonth()-1);
+renderCalendar();
+
+}
+
+function nextMonth(){
+
+date.setMonth(date.getMonth()+1);
+renderCalendar();
+
+}
+
+renderCalendar();
+
+</script>
+
+</body>
+</html>
